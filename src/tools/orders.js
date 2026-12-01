@@ -1,4 +1,4 @@
-// Заказы: расчёт корзины, создание, статус, отмена.
+// Заказы: расчёт корзины, создание, статус, отмена; столы и вызов со стола для своего QR-меню.
 
 import { z } from 'zod'
 import { getTool, postReadTool, writeTool, pointIdRequired, newExternalId } from './define.js'
@@ -125,6 +125,39 @@ export const orderTools = [
 		run: (args, client) => {
 			const { order_id, ...body } = args
 			return client.request('POST', `/orders/${order_id}/cancel`, { body, idempotent: true })
+		},
+	}),
+	getTool({
+		name: 'mison_tables',
+		group: g,
+		title: 'Столы точки',
+		description:
+			'Залы и столы точки: id стола (тот же table_id, что в заказе в зал и в брони), uuid из QR-кода стола Mison, название, вместимость. ' +
+			'Нужен, чтобы сопоставить свои QR-коды со столами и отправить вызов со стола (mison_table_call).',
+		path: '/tables',
+		input: { point_id: pointIdRequired },
+	}),
+	writeTool({
+		name: 'mison_table_call',
+		group: g,
+		title: 'Вызов со стола',
+		description:
+			'Зовёт официанта (call_waiter) или просит счёт (request_bill) со стола — как кнопка в QR-меню: касса объявит стол голосом, ' +
+			'вызов появится на ТВ-экране зала, уведомление получит официант открытого счёта на столе (нет счёта — все официанты точки). ' +
+			'table_id берите из mison_tables, не придумывайте. Один и тот же вызов со стола принимается раз в cooldown_seconds: ' +
+			'ответ 429 значит, что официанта уже позвали, — не повторяйте. Спросите человека, прежде чем звать: в зале это сразу слышно.',
+		input: {
+			point_id: pointIdRequired,
+			table_id: z.number().int().positive().describe('Стол из mison_tables'),
+			action_code: z.enum(['call_waiter', 'request_bill']).describe('call_waiter — позвать официанта, request_bill — попросить счёт'),
+			guest_id: z.string().max(100).optional().describe('Ваш идентификатор гостя, попадёт в журнал вызовов заведения'),
+		},
+		summary: (args) =>
+			`${args.action_code === 'request_bill' ? 'Попросить счёт' : 'Позвать официанта'} к столу ${args.table_id} на точке ${args.point_id}. ` +
+			'Касса объявит стол голосом, уведомление получит официант этого стола.',
+		run: (args, client) => {
+			const { table_id, ...body } = args
+			return client.request('POST', `/tables/${table_id}/calls`, { body })
 		},
 	}),
 ]

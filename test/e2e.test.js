@@ -38,7 +38,7 @@ test('список инструментов: чтение и запись, у з
 
 	assert.ok(tools.length >= 40, `инструментов ${tools.length}`)
 	assert.equal(new Set(names).size, names.length, 'имена уникальны')
-	for (const required of ['mison_points', 'mison_olap_report', 'mison_payroll', 'mison_kpi_programs', 'mison_create_receipt', 'mison_order_create', 'mison_reservation_create', 'mison_attendance_mark', 'mison_inventory_preview', 'mison_create_inventory', 'mison_get_inventory', 'mison_inventory_balances', 'mison_transfer_internal', 'mison_transfer_external', 'mison_transfer_recipients', 'mison_transfer_stock', 'mison_get_transfer']) {
+	for (const required of ['mison_points', 'mison_olap_report', 'mison_payroll', 'mison_kpi_programs', 'mison_create_receipt', 'mison_order_create', 'mison_reservation_create', 'mison_attendance_mark', 'mison_inventory_preview', 'mison_create_inventory', 'mison_get_inventory', 'mison_inventory_balances', 'mison_transfer_internal', 'mison_transfer_external', 'mison_transfer_recipients', 'mison_transfer_stock', 'mison_get_transfer', 'mison_tables', 'mison_table_call']) {
 		assert.ok(names.includes(required), `нет ${required}`)
 	}
 
@@ -292,6 +292,33 @@ test('заказ агрегатора: свои цены, доставка, ск
 	assert.equal(posted.external_number, '1042')
 	assert.equal(posted.source, 'Delever')
 	assert.match(posted.external_id, /^mcp-/)
+	await client.close()
+})
+
+test('столы и вызов со стола: без confirmed ничего не уходит, 429 — ошибка без повтора', async () => {
+	const client = await connect()
+	mock.state.requests.length = 0
+
+	const tables = await client.callTool({ name: 'mison_tables', arguments: { point_id: 'p-1' } })
+	assert.ok(!tables.isError, textOf(tables))
+	assert.match(textOf(tables), /"id":21050/)
+	assert.equal(mock.state.requests.find((item) => item.path === '/tables').query.point_id, 'p-1')
+
+	const preview = await client.callTool({ name: 'mison_table_call', arguments: { point_id: 'p-1', table_id: 21050, action_code: 'call_waiter' } })
+	assert.match(textOf(preview), /Позвать официанта к столу 21050/)
+	assert.equal(mock.state.requests.filter((item) => item.path === '/tables/21050/calls').length, 0, 'без confirmed запрос не уходил')
+
+	const called = await client.callTool({ name: 'mison_table_call', arguments: { point_id: 'p-1', table_id: 21050, action_code: 'request_bill', guest_id: 'tg-1', confirmed: true } })
+	assert.ok(!called.isError, textOf(called))
+	const posted = mock.state.requests.filter((item) => item.path === '/tables/21050/calls')[0].body
+	assert.equal(posted.point_id, 'p-1')
+	assert.equal(posted.action_code, 'request_bill')
+	assert.equal(posted.guest_id, 'tg-1')
+	assert.equal(posted.table_id, undefined, 'table_id уходит в путь, не в тело')
+
+	const again = await client.callTool({ name: 'mison_table_call', arguments: { point_id: 'p-1', table_id: 21051, action_code: 'call_waiter', confirmed: true } })
+	assert.equal(again.isError, true)
+	assert.match(textOf(again), /\(429\).*уже отправлен/s)
 	await client.close()
 })
 

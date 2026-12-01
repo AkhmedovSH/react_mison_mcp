@@ -70,6 +70,15 @@ export function startMockApi() {
 			if (path === '/orders/780' && req.method === 'GET') return send(403, { message: 'Этот ключ выпущен под услугу и не принимает заказы', code: 'orders_not_allowed' })
 			if (path === '/orders/781' && req.method === 'GET') return send(402, { message: 'Услуга, под которую выпущен ключ, не подключена или не оплачена', code: 'service_not_paid' })
 			if (path === '/orders/778/cancel') return send(409, { message: 'Заказ уже принят на точке, отмена возможна только через кассу' })
+			if (path === '/tables' && req.method === 'GET') {
+				return send(200, { point_id: url.searchParams.get('point_id'), halls: [{ id: 12, name: 'Зал', tables: [{ id: 21050, uuid: 'tbl-1', name: '1', capacity: 4 }] }] })
+			}
+			if (path === '/tables/21051/calls' && req.method === 'POST') {
+				return send(429, { message: 'Этот вызов со стола уже отправлен, повторить можно позже', cooldown_seconds: 60 })
+			}
+			if (path === '/tables/21050/calls' && req.method === 'POST') {
+				return send(200, { ok: true, point_id: body.point_id, table_id: 21050, action_code: body.action_code, addressed_to_waiter: true, cooldown_seconds: 60 })
+			}
 			if (path === '/orders/calculate' && req.method === 'POST') {
 				const items = body.items.reduce((sum, line) => sum + line.quantity * (line.price ?? 1000), 0)
 				const delivery = body.delivery_price ?? 0

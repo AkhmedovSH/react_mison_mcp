@@ -373,7 +373,7 @@ export const reportTools = [
 		name: 'mison_subscriptions',
 		group: g,
 		title: 'Подписка на Mison',
-		description: 'Какие услуги Mison подключены у точек (фискализация, AI-ассистент, SMS) и до какого числа оплачены.',
+		description: 'Какие услуги Mison подключены у точек (фискализация, AI-ассистент, SMS) и до какого числа оплачены. Работает и когда остальные инструменты вернули 402: поле api_access показывает, заблокирован ли сам ключ и почему (service_not_paid, module_not_paid); grace_until — отсрочка, пока она действует, ключ работает. Если по point_id пришёл 402 point_unpaid или 403 point_blocked — точка существует, но заблокирована: не считайте её удалённой, причину смотрите здесь.',
 		path: '/reports/subscriptions',
 		input: { point_id: pointId },
 	}),

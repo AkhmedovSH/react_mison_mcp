@@ -16,7 +16,7 @@ const lines = (withPrice) =>
 				product_id: z.number().int().positive().describe('Товар из mison_transfer_stock'),
 				quantity: z.number().positive().describe('Количество в единице товара'),
 				...(withPrice
-					? { sale_price: z.number().min(0).optional().describe('Цена для получателя за единицу; без неё — цена продажи из карточки, иначе себестоимость. От неё считается долг получателя') }
+					? { sale_price: z.number().min(0).optional().describe('Цена для получателя за единицу; без неё — цена по наценке товара и markup_type, как в кабинете (transfer_price из mison_transfer_stock). От неё считается долг получателя') }
 					: {}),
 			}),
 		)
@@ -39,7 +39,7 @@ export const transferTools = [
 		group: g,
 		title: 'Что на складе для перемещения',
 		description:
-			'Остатки склада с типом товара (product_type_name: «Элемент» — сырьё, «Продукт», «Заготовка»), себестоимостью и ценой продажи: от этого собирают перемещение. can_transfer_external=false — товар списывается по техкарте, на другой логин через API его не отправить (только между своими складами или в кабинете). Ищите по части названия; only_with_balance=true — только то, что есть на складе.',
+			'Остатки склада с типом товара (product_type_name: «Элемент» — сырьё, «Продукт», «Заготовка»), себестоимостью, ценой продажи, наценкой товара (markup_percent, markup_round) и transfer_price — ценой за единицу, которую поставит перемещение на другой логин, как в кабинете (зависит от markup_type: 0 — себестоимость + наценка, 1 — от цены продажи, 2 — себестоимость без наценки). Покажите человеку transfer_price, а не себестоимость. Список постраничный: is_truncated=true — берите следующую страницу с offset=next_offset. От этого собирают перемещение. can_transfer_external=false — товар списывается по техкарте, на другой логин через API его не отправить (только между своими складами или в кабинете). Ищите по части названия; only_with_balance=true — только то, что есть на складе.',
 		path: '/transfers/stock',
 		input: {
 			point_id: pointIdRequired,
@@ -47,6 +47,8 @@ export const transferTools = [
 			search: z.string().optional().describe('Часть названия'),
 			only_with_balance: z.boolean().optional(),
 			limit: z.number().int().positive().max(200).optional(),
+			offset: z.number().int().min(0).optional().describe('Сколько товаров пропустить; следующая страница — next_offset из ответа'),
+			markup_type: z.number().int().min(0).max(2).optional().describe('Тип наценки для transfer_price: 0 (по умолчанию) — себестоимость + наценка, 1 — от цены продажи, 2 — себестоимость'),
 		},
 	}),
 	writeTool({
@@ -98,6 +100,7 @@ export const transferTools = [
 			to_warehouse_id: warehouse('Склад получателя из mison_transfer_recipients; можно не указывать — выберет получатель').optional(),
 			items: lines(true),
 			is_draft: z.boolean().optional().describe('true (по умолчанию) — черновик; false — отправить сразу'),
+			markup_type: z.number().int().min(0).max(2).optional().describe('Как считать цену строк без sale_price, как в кабинете: 0 (по умолчанию) — себестоимость + наценка товара, 1 — от цены продажи, 2 — себестоимость без наценки'),
 			note: z.string().max(500).optional(),
 			external_id: z.string().max(100).optional().describe('Не передавайте — вернёте тот, что дал первый вызов'),
 		},

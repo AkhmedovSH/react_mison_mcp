@@ -99,7 +99,7 @@ export function startMockApi() {
 			if (path === '/transfers/external' && req.method === 'POST') {
 				return send(201, { external_id: body.external_id, transfer_id: 12, kind: 'external', status: body.is_draft === false ? 'sent' : 'draft', duplicate: false })
 			}
-			if (path === '/transfers' && req.method === 'GET') return send(200, { echo: Object.fromEntries(url.searchParams), kind: 'external', status: 'sent' })
+			if (path === '/transfers' && req.method === 'GET') return send(200, { echo: Object.fromEntries(url.searchParams), kind: 'external', status: 'accepted', discrepancy: { action: 'shortage', comment: 'Не хватило коробки', amount: 15000 }, items: [{ product_id: 812, quantity: 9, sent_quantity: 10 }] })
 			if (path === '/inventories/balances') return send(200, { echo: Object.fromEntries(url.searchParams), items: [] })
 			if (path === '/inventories/preview' && req.method === 'POST') {
 				return send(200, { lines: [], totals: { shortage_amount: 70500 }, check: 'chk-1', drift_product_ids: [] })

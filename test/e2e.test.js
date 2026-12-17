@@ -541,7 +541,10 @@ test('перемещения: справочники и чтение идут з
 	assert.match(textOf(recipients), /price_policy/)
 	await client.callTool({ name: 'mison_transfer_stock', arguments: { point_id: 'p-1', warehouse_id: 926, search: 'масл', only_with_balance: true, offset: 50, markup_type: 1 } })
 	assert.deepEqual(mock.state.requests.find((item) => item.path === '/transfers/stock').query, { point_id: 'p-1', warehouse_id: '926', search: 'масл', only_with_balance: 'true', offset: '50', markup_type: '1' })
-	await client.callTool({ name: 'mison_get_transfer', arguments: { external_id: 'EX-2' } })
+	const transfer = await client.callTool({ name: 'mison_get_transfer', arguments: { external_id: 'EX-2' } })
 	assert.deepEqual(mock.state.requests.find((item) => item.path === '/transfers' && item.method === 'GET').query, { external_id: 'EX-2' })
+	// Акт расхождений при приёмке доходит до модели как есть
+	assert.match(textOf(transfer), /discrepancy/)
+	assert.match(textOf(transfer), /sent_quantity/)
 	await client.close()
 })

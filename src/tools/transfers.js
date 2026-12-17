@@ -131,7 +131,7 @@ export const transferTools = [
 		group: g,
 		title: 'Принятое перемещение',
 		description:
-			'Перемещение по external_id: internal — posted или deleted; external — draft (ждёт отправки в кабинете), sent (отправлено, получатель ещё не принял), accepted (принято), rejected (получатель отказался: товар вернулся, долга нет, причина в reject_reason), deleted. Со строками, суммами и settlement_mode.',
+			'Перемещение по external_id: internal — posted или deleted; external — draft (ждёт отправки в кабинете), sent (отправлено, получатель ещё не принял), accepted (принято), rejected (получатель отказался: товар вернулся, долга нет, причина в reject_reason), deleted. Со строками, суммами и settlement_mode. Если получатель принял меньше отправленного — accepted с актом расхождений: discrepancy {action: return — недостающее вернулось на склад отправителя, shortage — вернулось и списано недостачей; comment; amount}, у строк sent_quantity (отправлено), quantity — принятое.',
 		path: '/transfers',
 		input: { external_id: z.string().describe('Тот external_id, с которым создавали перемещение') },
 	}),

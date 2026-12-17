@@ -88,7 +88,7 @@ export function startMockApi() {
 				return send(200, { order_id: 901, external_id: body.external_id, status: 'CREATED', discount: body.discount ?? 0, delivery_price: body.delivery_price ?? 0, courier: body.courier ?? null })
 			}
 
-			if (path === '/transfers/recipients') return send(200, { echo: Object.fromEntries(url.searchParams), recipients: [{ recipient_id: 'rec-1', name: 'Партнёр', warehouses: [{ warehouse_id: 460, name: 'Склад' }] }] })
+			if (path === '/transfers/recipients') return send(200, { echo: Object.fromEntries(url.searchParams), recipients: [{ recipient_id: 'rec-1', name: 'Партнёр', settlement_mode: 'sale', price_policy: 'manual', warehouses: [{ warehouse_id: 460, name: 'Склад' }] }] })
 			if (path === '/transfers/stock') return send(200, { echo: Object.fromEntries(url.searchParams), items: [] })
 			if (path === '/transfers/internal' && req.method === 'POST') {
 				if (body.items[0].quantity > 100) {

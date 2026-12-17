@@ -536,6 +536,9 @@ test('перемещения: справочники и чтение идут з
 	mock.state.requests.length = 0
 	const recipients = await client.callTool({ name: 'mison_transfer_recipients', arguments: { point_id: 'p-1' } })
 	assert.match(textOf(recipients), /rec-1/)
+	// Условия пары доходят до модели: по ним сервер считает цену и долг
+	assert.match(textOf(recipients), /settlement_mode/)
+	assert.match(textOf(recipients), /price_policy/)
 	await client.callTool({ name: 'mison_transfer_stock', arguments: { point_id: 'p-1', warehouse_id: 926, search: 'масл', only_with_balance: true, offset: 50, markup_type: 1 } })
 	assert.deepEqual(mock.state.requests.find((item) => item.path === '/transfers/stock').query, { point_id: 'p-1', warehouse_id: '926', search: 'масл', only_with_balance: 'true', offset: '50', markup_type: '1' })
 	await client.callTool({ name: 'mison_get_transfer', arguments: { external_id: 'EX-2' } })

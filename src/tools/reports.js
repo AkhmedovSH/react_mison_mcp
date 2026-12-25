@@ -166,7 +166,8 @@ export const reportTools = [
 		group: g,
 		title: 'Движение денег',
 		description:
-			'Движение денег по кассе, сейфу, банку и подотчёту: приходы и расходы по назначениям. source — cashbox, safe, cash, bank, accountable; direction — plus/minus; group_by — day, purpose, day_purpose. Период до 31 дня.',
+			'Движение денег по кассе, сейфу, банку и подотчёту: приходы и расходы по назначениям. source — cashbox, safe, cash, bank, accountable; direction — plus/minus; group_by — day, purpose, day_purpose. Период до 92 дней. ' +
+			'ДВЕ ДАТЫ: расход и зарплату вносят и задним числом. created_at — когда внесли, document_date — дата самого расхода, как в кабинете. На «кому и сколько заплатили за период» и «сколько дали поставщику» берите date_by=document; для сверки с остатком сейфа и банка — date_by=posted. Человеку называйте document_date, а если даты разные — обе. Не указывайте source, если не спросили про конкретный счёт: оплаты идут и из сейфа, и из кассы.',
 		path: '/reports/money-movements',
 		input: {
 			date_from: dateFrom,
@@ -175,6 +176,7 @@ export const reportTools = [
 			source: z.string().optional().describe('cashbox, safe, cash, bank, accountable — можно несколько через запятую'),
 			direction: z.enum(['plus', 'minus']).optional(),
 			group_by: z.enum(['day', 'purpose', 'day_purpose']).optional(),
+			date_by: z.enum(['posted', 'document']).optional().describe('По какой дате период и дни: posted (по умолчанию) — когда внесли, document — дата расхода или выплаты'),
 			supplier_id: z.number().int().optional().describe('Только платежи этому поставщику'),
 			status: status('posted (по умолчанию), deleted'),
 		},

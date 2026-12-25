@@ -123,6 +123,7 @@ test('новые параметры отчётов: окончание номе�
 	assert.deepEqual(await queryOf('mison_cheques', { client_phone_suffix: '8781', status: 'all', date_from: '2026-10-28', date_to: '2026-10-28' }, '/reports/cheques'), { client_phone_suffix: '8781', status: 'all', date_from: '2026-10-28', date_to: '2026-10-28' })
 	assert.deepEqual(await queryOf('mison_products', { types: 'product', sold_from: '2026-10-01', sold_to: '2026-10-27', only_unsold: true }, '/reports/products'), { types: 'product', sold_from: '2026-10-01', sold_to: '2026-10-27', only_unsold: 'true' })
 	assert.deepEqual(await queryOf('mison_organizations_debt', { search: 'Бахо' }, '/reports/organizations'), { search: 'Бахо' })
+	assert.deepEqual(await queryOf('mison_money_movements', { date_from: '2026-11-01', date_to: '2026-11-30', supplier_id: 2733, date_by: 'document' }, '/reports/money-movements'), { date_from: '2026-11-01', date_to: '2026-11-30', supplier_id: '2733', date_by: 'document' })
 	assert.deepEqual(await queryOf('mison_deleted_items', { date_from: '2026-10-26', date_to: '2026-10-26', group_by: 'product' }, '/reports/deleted-items'), { date_from: '2026-10-26', date_to: '2026-10-26', group_by: 'product' })
 	await client.close()
 })

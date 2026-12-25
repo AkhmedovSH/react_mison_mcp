@@ -56,6 +56,7 @@ export function startMockApi() {
 			if (path === '/menus/0') return send(200, { id: 0, name: 'Основное меню', categories: [], products: [], echo: Object.fromEntries(url.searchParams) })
 			if (path === '/reports/payroll') return send(200, { echo: Object.fromEntries(url.searchParams), employees: [] })
 			if (path === '/reports/cheques') return send(200, { echo: Object.fromEntries(url.searchParams), cheques: [] })
+			if (path === '/reports/money-movements') return send(200, { echo: Object.fromEntries(url.searchParams), movements: [] })
 			if (path === '/reports/deleted-items') return send(200, { echo: Object.fromEntries(url.searchParams), items: [] })
 			if (path === '/reports/products') return send(200, { echo: Object.fromEntries(url.searchParams), items: [] })
 			if (path === '/reports/organizations') return send(200, { echo: Object.fromEntries(url.searchParams), organizations: [] })

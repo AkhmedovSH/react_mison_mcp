@@ -306,7 +306,8 @@ export const reportTools = [
 		name: 'mison_stop_list',
 		group: g,
 		title: 'Стоп-лист',
-		description: 'Товары в стоп-листе сейчас и сколько дней. min_days — только те, что в стопе не меньше N дней.',
+		description:
+			'Товары в общем стоп-листе точки сейчас и сколько дней. min_days — только те, что в стопе не меньше N дней. Стопы только для отдельных каналов продаж (Яндекс, бот, ключ API) сюда не входят: эти позиции касса продаёт.',
 		path: '/reports/stop-list',
 		input: { point_id: pointId, min_days: z.number().int().optional() },
 	}),
